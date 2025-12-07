@@ -1,0 +1,23 @@
+# Dependencias frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/.vite/
+
+# Build Java/Maven
+backend/**/target/
+backend/**/build/
+
+# Archivos subidos
+uploads/
+
+# Entornos y secretos
+.env
+**/.env
+
+# IDE y sistema
+.idea/
+*.iml
+*.log
+*.tmp
+*.swp

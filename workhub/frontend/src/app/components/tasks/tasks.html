@@ -1,0 +1,496 @@
+<div class="flex h-full flex-col gap-4 px-4 py-4 lg:flex-row lg:gap-5 lg:px-6">
+
+  <aside class="hidden w-full flex-shrink-0 lg:block lg:w-64 lg:mr-2 lg:-ml-10">
+    <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm h-full pr-5 overflow-y-auto">
+      <h3 class="text-xs font-bold uppercase tracking-wider text-black mb-4">Filtrar por Equipo</h3>
+
+      <ul class="space-y-1">
+        @for (option of (teamOptions$ | async) ?? []; track option.team.id) {
+          <li>
+            <button type="button"
+                    (click)="toggleTeamFilter(option.team.id)"
+                    class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors text-left"
+                    [ngClass]="isTeamSelected(option.team.id)
+                      ? 'bg-[#427A76] text-white shadow-sm'
+                      : 'text-slate-700 hover:bg-slate-100'">
+
+              <span class="truncate">{{ option.team.name }}</span>
+
+              @if (isTeamSelected(option.team.id)) {
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="ml-auto w-4 h-4">
+                  <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd" />
+                </svg>
+              }
+            </button>
+          </li>
+        } @empty {
+          <li class="text-xs text-slate-400 italic">No tienes equipos asignados.</li>
+        }
+      </ul>
+    </div>
+  </aside>
+
+  <section class="flex flex-1 flex-col gap-5 overflow-y-auto">
+
+    <div class="lg:hidden">
+      <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-black">Equipos</h3>
+        </div>
+        <div class="mt-3 flex gap-2 overflow-x-auto pb-1">
+          @for (option of (teamOptions$ | async) ?? []; track option.team.id) {
+            <button type="button"
+                    (click)="toggleTeamFilter(option.team.id)"
+                    class="flex flex-shrink-0 items-center gap-2 rounded-full border px-3 py-2 text-xs font-semibold transition"
+                    [ngClass]="isTeamSelected(option.team.id)
+                      ? 'bg-[#427A76]/10 border-[#427A76]/30 text-[#22403d]'
+                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'">
+              <span class="truncate max-w-[120px]">{{ option.team.name }}</span>
+              @if (isTeamSelected(option.team.id)) {
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4">
+                  <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd" />
+                </svg>
+              }
+            </button>
+          } @empty {
+            <span class="text-[11px] text-slate-400 italic">No tienes equipos asignados.</span>
+          }
+        </div>
+      </div>
+    </div>
+
+    <header class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex flex-wrap items-center gap-3 text-sm font-semibold text-slate-700">
+        <button type="button"
+                (click)="setViewMode('mine')"
+                [ngClass]="isViewMode('mine') ? 'text-[#427A76] border-b-2 border-[#427A76]' : 'text-slate-500 hover:text-slate-700'">
+          Mis tareas
+        </button>
+        <span class="text-slate-300">|</span>
+        <button type="button"
+                (click)="setViewMode('team')"
+                [ngClass]="isViewMode('team') ? 'text-[#427A76] border-b-2 border-[#427A76]' : 'text-slate-500 hover:text-slate-700'">
+          Tareas del equipo
+        </button>
+      </div>
+
+      <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end">
+        <button type="button"
+                class="group flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:border-slate-300 hover:text-sky-600 hover:shadow-sm"
+                (click)="refresh()"
+                title="Actualizar lista">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-5 w-5 transition-transform group-hover:rotate-180">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
+          </svg>
+        </button>
+
+        <button type="button"
+                class="group relative w-full overflow-hidden rounded-md bg-slate-900 px-6 py-3 text-white transition hover:-translate-y-0.5 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                [disabled]="!canCreateTasks"
+                [title]="!canCreateTasks ? 'Solo el owner del equipo puede crear tareas' : ''"
+                (click)="openPanel('task')">
+          <span class="relative z-10 text-sm font-semibold">CREAR TAREA</span>
+          <div class="absolute inset-0 bg-gradient-to-r from-sky-600 to-indigo-600 opacity-0 transition-opacity group-hover:opacity-20"></div>
+        </button>
+      </div>
+      @if (!canCreateTasks) {
+        <p class="text-xs text-slate-500 sm:text-right">Necesitas ser owner de al menos un equipo para crear tareas.</p>
+      }
+    </header>
+
+    @if (feedback; as fb) {
+      <div class="rounded-xl border p-4 text-sm"
+           [ngClass]="fb.type === 'success' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-rose-200 bg-rose-50 text-rose-700'">
+        {{ fb.text }}
+      </div>
+    }
+
+    <div class="flex flex-col gap-3 pb-10">
+      @for (task of activeTasks; track task.id) {
+        <article class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-all hover:shadow-md border-l-4 sm:p-5"
+                 [ngClass]="getTaskBorderColor(task.status)">
+
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div class="flex flex-col gap-1 w-full">
+
+              <div class="flex items-center justify-between w-full pr-2">
+                 <span class="inline-flex w-fit items-center rounded-md bg-slate-100 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                    {{ task.teamName ?? 'General' }}
+                 </span>
+              </div>
+
+              <p class="text-lg font-bold text-slate-900 leading-tight mt-1">{{ task.title }}</p>
+
+              <div class="flex items-center gap-2 text-sm mt-1">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span [ngClass]="getDueDateClass(task.dueOn)">
+                  {{ formatDueDate(task.dueOn) }}
+                </span>
+              </div>
+            </div>
+
+            <div class="flex w-full flex-col gap-3 sm:w-auto sm:min-w-[160px] sm:items-end">
+
+              @if (task.assigneeName) {
+                <div class="flex items-center gap-2 justify-between sm:justify-end" title="{{ task.assigneeEmail }}">
+                  <div class="flex flex-col items-start sm:items-end">
+                    <span class="text-[10px] uppercase text-slate-400 font-semibold leading-none mb-0.5">Asignado</span>
+                    <span class="text-xs font-bold text-slate-700 sm:text-right">{{ task.assigneeName }}</span>
+                  </div>
+
+                  <ng-container *ngIf="task.assigneeAvatar; else assigneeInitials">
+                    <img [src]="task.assigneeAvatar" alt="{{ task.assigneeName }}" class="h-9 w-9 flex-shrink-0 rounded-full border border-[#427A76]/20 object-cover" />
+                  </ng-container>
+                  <ng-template #assigneeInitials>
+                    <div class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-[#427A76]/10 text-xs font-bold text-[#427A76] border border-[#427A76]/20">
+                      {{ getInitials(task.assigneeName) }}
+                    </div>
+                  </ng-template>
+                </div>
+              } @else {
+                <div class="flex items-center gap-2 justify-between sm:justify-end">
+                  <span class="text-xs text-slate-400 italic">Sin asignar</span>
+                  <div class="h-9 w-9 flex-shrink-0 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-300">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" /></svg>
+                  </div>
+                </div>
+              }
+
+              <select
+                class="w-full cursor-pointer rounded-md border-0 bg-slate-50 py-1.5 pl-3 pr-8 text-xs font-semibold text-slate-700 ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-[#427A76] disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 sm:w-44"
+                [ngModel]="task.status"
+                (ngModelChange)="onStatusChange(task, $event)"
+                [disabled]="shouldDisableStatusSelect(task)">
+                @for (status of taskStatuses; track status) {
+                  <option [ngValue]="status" [disabled]="status === 'PENDING_APPROVAL' || status === 'DONE'">
+                    {{ translateStatus(status) }}
+                  </option>
+                }
+              </select>
+
+              @if (canDeleteTask(task)) {
+                @if (confirmDeleteId === task.id) {
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs text-slate-500">¿Eliminar?</span>
+                    <button type="button"
+                            class="rounded-lg px-3 py-1.5 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-500 transition disabled:opacity-60 disabled:cursor-not-allowed"
+                            [disabled]="isDeleting(task.id)"
+                            (click)="deleteTask(task)">
+                      {{ isDeleting(task.id) ? 'Eliminando...' : 'Confirmar' }}
+                    </button>
+                    <button type="button"
+                            class="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition"
+                            (click)="cancelDelete()">
+                      Cancelar
+                    </button>
+                  </div>
+                } @else {
+                  <button type="button"
+                          class="rounded-lg px-3 py-1.5 text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-100 hover:bg-rose-100 transition disabled:opacity-60 disabled:cursor-not-allowed"
+                          [disabled]="isDeleting(task.id)"
+                          (click)="promptDelete(task)"
+                          title="Eliminar tarea">
+                    Eliminar
+                  </button>
+                }
+              }
+            </div>
+          </div>
+
+          <div class="mt-3 flex flex-col items-start gap-2">
+            @if (showCompletionButton(task)) {
+              <button type="button"
+                      class="rounded-lg border border-emerald-500 px-3 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-60"
+                      (click)="markTaskCompleted(task)"
+                      [disabled]="isCompletionLoading(task.id)">
+                {{ isCompletionLoading(task.id) ? 'Procesando...' : 'Marcar como completada' }}
+              </button>
+            }
+
+            @if (showOwnerApprovalActions(task)) {
+              <div class="flex w-full flex-wrap items-center gap-2">
+                <span class="text-xs font-semibold text-amber-700">Pendiente de aprobacion</span>
+                <button type="button"
+                        class="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-60"
+                        (click)="approveTaskCompletion(task)"
+                        [disabled]="isCompletionLoading(task.id)">
+                  {{ isCompletionLoading(task.id) ? 'Procesando...' : 'Aprobar' }}
+                </button>
+                <button type="button"
+                        class="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+                        (click)="rejectTaskCompletion(task)"
+                        [disabled]="isCompletionLoading(task.id)">
+                  {{ isCompletionLoading(task.id) ? 'Procesando...' : 'Rechazar' }}
+                </button>
+              </div>
+            }
+
+            @if (showWaitingApprovalMessage(task)) {
+              <p class="text-xs font-semibold text-amber-600">Esperando aprobacion del lider</p>
+            }
+          </div>
+
+          @if (task.checklist.length) {
+            <div class="border-t border-slate-100 pt-3 mt-1">
+              <p class="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-2">Progreso</p>
+              <div class="flex flex-col gap-2">
+                @for (item of task.checklist; track item.id; let idx = $index) {
+                  <label class="flex items-start gap-3 rounded-lg border px-3 py-2 text-sm transition-colors"
+                         [ngClass]="item.completed ? 'bg-emerald-50/50 border-emerald-100' : 'bg-white border-slate-100 hover:border-slate-300'">
+                    <input type="checkbox"
+                           class="mt-1 h-4 w-4 rounded border-gray-300 text-[#427A76] focus:ring-[#427A76] cursor-pointer"
+                           [checked]="item.completed"
+                           (change)="onChecklistToggle(task, idx)" />
+                    <div class="flex-1">
+                      <p class="font-medium"
+                         [ngClass]="item.completed ? 'text-emerald-700 line-through decoration-emerald-500/50' : 'text-slate-700'">
+                        {{ item.title }}
+                      </p>
+                      @if (item.description) {
+                        <p class="text-xs mt-0.5" [ngClass]="item.completed ? 'text-emerald-600/70' : 'text-slate-500'">
+                          {{ item.description }}
+                        </p>
+                      }
+                    </div>
+                  </label>
+                }
+              </div>
+            </div>
+          }
+        </article>
+      } @empty {
+        <div class="flex flex-col items-center justify-center p-12 text-center bg-white rounded-xl border border-dashed border-slate-300">
+          <div class="w-12 h-12 bg-slate-50 rounded-full flex items-center justify-center mb-3">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+            </svg>
+          </div>
+          <p class="text-slate-500 font-medium">No hay tareas en esta vista</p>
+          <p class="text-sm text-slate-400">Intenta cambiar los filtros o crea una nueva tarea.</p>
+        </div>
+      }
+    </div>
+
+    <div class="mt-6">
+      <button type="button"
+              class="flex w-full items-center justify-between rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 transition"
+              (click)="showHistory = !showHistory">
+        <span>Historial de completadas</span>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4 transition"
+             [ngClass]="{ 'rotate-180': showHistory }">
+          <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 10.94l3.71-3.7a.75.75 0 0 1 1.08 1.04l-4.25 4.25a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd" />
+        </svg>
+      </button>
+    </div>
+
+    @if (showHistory) {
+      <div class="mt-3 flex flex-col gap-3 pb-10">
+        @if (completedTasks.length === 0) {
+          <div class="flex flex-col items-center justify-center p-10 text-center bg-white rounded-xl border border-dashed border-slate-300">
+            <p class="text-sm text-slate-500">Aún no hay tareas completadas.</p>
+          </div>
+        } @else {
+          @for (task of completedTasks; track task.id) {
+            <article class="flex flex-col gap-2 rounded-xl border border-slate-200 bg-slate-50 p-4 shadow-sm sm:p-5">
+              <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                <div>
+                  <div class="text-xs uppercase font-semibold text-slate-400">Completada</div>
+                  <h3 class="text-sm font-bold text-slate-900">{{ task.title }}</h3>
+                  <p class="text-xs text-slate-500">Equipo: {{ task.teamName ?? 'General' }}</p>
+                </div>
+                <div class="text-right text-xs text-slate-500">
+                  <div class="font-semibold text-slate-700">Finalizada</div>
+                  <div>{{ getCompletionDate(task) }}</div>
+                </div>
+              </div>
+              @if (task.description) {
+                <p class="text-xs text-slate-600 line-clamp-2">{{ task.description }}</p>
+              }
+              <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                <span>Asignada a: {{ task.assigneeName ?? 'Sin asignar' }}</span>
+                <span class="h-1 w-1 rounded-full bg-slate-300"></span>
+                <span>Creada por: {{ task.createdBy }}</span>
+              </div>
+              @if (canDeleteTask(task)) {
+                <div class="pt-2">
+                  @if (confirmDeleteId === task.id) {
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs text-slate-500">¿Eliminar?</span>
+                      <button type="button"
+                              class="rounded-lg px-3 py-1.5 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-500 transition disabled:opacity-60 disabled:cursor-not-allowed"
+                              [disabled]="isDeleting(task.id)"
+                              (click)="deleteTask(task)">
+                        {{ isDeleting(task.id) ? 'Eliminando...' : 'Confirmar' }}
+                      </button>
+                      <button type="button"
+                              class="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition"
+                              (click)="cancelDelete()">
+                        Cancelar
+                      </button>
+                    </div>
+                  } @else {
+                    <button type="button"
+                            class="rounded-lg px-3 py-1.5 text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-100 hover:bg-rose-100 transition disabled:opacity-60 disabled:cursor-not-allowed"
+                            [disabled]="isDeleting(task.id)"
+                            (click)="promptDelete(task)">
+                      Eliminar
+                    </button>
+                  }
+                </div>
+              }
+            </article>
+          }
+        }
+      </div>
+    }
+  </section>
+</div>
+
+@if (activePanel === 'task') {
+  <div class="fixed inset-0 z-50 flex">
+    <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" (click)="closePanel()"></div>
+    <div class="relative ml-auto flex h-full w-full max-w-xl flex-col bg-white shadow-2xl animate-slide-in-right">
+      <header class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Nueva tarea</p>
+          <h3 class="text-lg font-semibold text-slate-900">Define los datos b&aacute;sicos</h3>
+        </div>
+        <button type="button"
+                class="rounded-full p-1.5 text-slate-500 hover:bg-slate-100 transition-colors"
+                (click)="closePanel()">
+          <span class="sr-only">Cerrar panel</span>
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </header>
+
+      <form class="flex-1 overflow-y-auto px-6 py-5 space-y-5"
+            [formGroup]="createTaskForm"
+            (ngSubmit)="submitCreateTask()">
+
+        <div class="space-y-2">
+          <label class="text-xs font-semibold uppercase tracking-wide text-slate-600">Equipo</label>
+          <select formControlName="teamId"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#427A76] focus:outline-none focus:ring-2 focus:ring-[#427A76]">
+            <option [ngValue]="null">Selecciona un equipo</option>
+            @if (ownerTeamOptions$ | async; as ownerOptions) {
+              @if (ownerOptions.length) {
+                @for (option of ownerOptions; track option.team.id) {
+                  <option [ngValue]="option.team.id">{{ option.team.name }}</option>
+                }
+              } @else {
+                <option [ngValue]="null" disabled>No eres owner de ningun equipo</option>
+              }
+            }
+          </select>
+        </div>
+
+        <div class="space-y-2">
+          <label class="text-xs font-semibold uppercase tracking-wide text-slate-600">T&iacute;tulo</label>
+          <input type="text"
+                 formControlName="title"
+                 class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#427A76] focus:outline-none focus:ring-2 focus:ring-[#427A76]"
+                 placeholder="Ej: Actualizar roadmap del Q1" />
+        </div>
+
+        <div class="space-y-2">
+          <label class="text-xs font-semibold uppercase tracking-wide text-slate-600">Descripci&oacute;n</label>
+          <textarea formControlName="description"
+                    rows="4"
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#427A76] focus:outline-none focus:ring-2 focus:ring-[#427A76]"
+                    placeholder="Describe el objetivo y el alcance de la tarea"></textarea>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div class="space-y-2">
+            <label class="text-xs font-semibold uppercase tracking-wide text-slate-600">Estado inicial</label>
+            <select formControlName="status"
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#427A76] focus:outline-none focus:ring-2 focus:ring-[#427A76]">
+              @for (status of taskStatuses; track status) {
+                @if (status !== 'PENDING_APPROVAL' && status !== 'DONE') {
+                  <option [ngValue]="status">{{ translateStatus(status) }}</option>
+                }
+              }
+            </select>
+          </div>
+
+          <div class="space-y-2">
+            <label class="text-xs font-semibold uppercase tracking-wide text-slate-600">Fecha l&iacute;mite</label>
+            <input type="date"
+                   formControlName="dueOn"
+                   class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#427A76] focus:outline-none focus:ring-2 focus:ring-[#427A76]" />
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <label class="text-xs font-semibold uppercase tracking-wide text-slate-600">Asignado a</label>
+          <select formControlName="assigneeId"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#427A76] focus:outline-none focus:ring-2 focus:ring-[#427A76] disabled:bg-slate-100"
+                  [disabled]="!(teamMembers$ | async)?.length">
+            <option [ngValue]="null">Sin asignar</option>
+            @if (teamMembers$ | async; as members) {
+              @for (member of members; track member.userId) {
+                <option [ngValue]="member.userId">{{ member.fullName }} ({{ member.email }})</option>
+              }
+            }
+          </select>
+        </div>
+
+        <div class="space-y-3" formArrayName="checklist">
+          <div class="flex items-center justify-between border-t border-slate-100 pt-4 mt-2">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wide text-slate-600">Checklist</p>
+              <p class="text-xs text-slate-500">Subtareas para completar</p>
+            </div>
+            <button type="button"
+                    class="rounded-lg border border-slate-300 px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+                    (click)="addChecklistItem()">
+              + Agregar paso
+            </button>
+          </div>
+
+          @for (group of checklistControls; track $index; let i = $index) {
+            <div class="rounded-xl border border-slate-200 p-3 space-y-2 bg-slate-50/50" [formGroupName]="i">
+              <div class="flex items-center justify-between">
+                <p class="text-xs font-semibold text-slate-500">Paso {{ i + 1 }}</p>
+                <button type="button"
+                        class="text-xs font-semibold text-rose-600 hover:text-rose-800"
+                        (click)="removeChecklistItem(i)">
+                  Eliminar
+                </button>
+              </div>
+              <input type="text"
+                     formControlName="title"
+                     class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#427A76] focus:outline-none focus:ring-2 focus:ring-[#427A76]"
+                     placeholder="Nombre del paso" />
+              <textarea formControlName="description"
+                        rows="2"
+                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#427A76] focus:outline-none focus:ring-2 focus:ring-[#427A76]"
+                        placeholder="Detalle opcional"></textarea>
+              <label class="flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer">
+                <input type="checkbox" formControlName="completed" class="rounded border-slate-300 text-[#427A76] focus:ring-[#427A76]" />
+                Marcar como completado
+              </label>
+            </div>
+          }
+        </div>
+
+        <div class="flex items-center justify-end gap-3 border-t border-slate-100 pt-5 mt-4 sticky bottom-0 bg-white pb-2">
+          <button type="button"
+                  class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+                  (click)="closePanel()">
+            Cancelar
+          </button>
+          <button type="submit"
+                  class="rounded-lg bg-[#427A76] px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#315a57] disabled:opacity-60 disabled:cursor-not-allowed"
+                  [disabled]="isProcessing">
+            {{ isProcessing ? 'Guardando...' : 'Crear tarea' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
